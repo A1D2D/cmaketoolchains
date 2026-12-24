@@ -1,0 +1,13 @@
+//TODO: ui for configuration profile, toolchain, launch //--DONE--
+//TODO: test external
+//TODO: test on linux
+//TODO: add project createation //--DONE--
+//TODO: add disappering play and debug based on if selected is executeable //--DONE--
+//TODO: add readme
+
+
+//TODO: update readme, github feed, add documentation
+//TODO: commit
+//TODO: test
+//TODO: fix -^
+//TODO: publish

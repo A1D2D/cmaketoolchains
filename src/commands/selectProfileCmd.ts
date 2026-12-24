@@ -1,42 +1,67 @@
 import * as vscode from 'vscode';
-import { toolchains, profiles, setToolchains, setProfiles, setBuildPath} from '../globals';
+import { QuickPickWithHiden } from '../utilities/extensionInterfaces';
+import { updateCompileCommands } from '../cmakeTools/compileCommands';
+import { ExtensionValueContext } from '../utilities/extensionContext';
 
 let profileStatusBar: vscode.StatusBarItem;
 
-export function registerSelectProfileCommand(context: vscode.ExtensionContext) {
+export function registerSelectProfileCommand(extContext: ExtensionValueContext) {
    profileStatusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 5);
    profileStatusBar.command = "cmaketoolchains.selectProfile";
 
-   const startupLoadedProfile: string = vscode.workspace.getConfiguration().get('cmaketoolchains.cmakeSelectedProfile') || '';
-	if (startupLoadedProfile) {
-		updateProfileStatusBar(startupLoadedProfile);
+   extContext.loadSelected();
+	if (extContext.selected.profile) {
+		updateProfileStatusBar(extContext.selected.profile);
 	} else {
       updateProfileStatusBar('default');
    }
 
    const cmd = vscode.commands.registerCommand('cmaketoolchains.selectProfile', async () => {
-      const editString = '[Edit CMake Profiles]';
-      const config = vscode.workspace.getConfiguration('cmaketoolchains');
-      setProfiles(config.get('cmakeProfiles') || []);
+      extContext.loadProfiles();
 
-      let profileNames: string[] = profiles.map(profile => profile.name).filter(Boolean);
-      profileNames.push(editString);
+      let options: QuickPickWithHiden[] = [];
 
-      const selected = await vscode.window.showQuickPick(profileNames, {
+      const profileOptions: QuickPickWithHiden[] = extContext.profiles.map(profile => ({
+         label: extContext.profileInfoMap.get(profile.name) ? 
+            (profile.name === extContext.selected.profile ? `${profile.name} (Loaded-Current)` : `${profile.name} (Loaded)`) :
+            (profile.name === extContext.selected.profile ? `${profile.name} (Current)` : `${profile.name}`),
+         value: profile.name
+      })).filter(Boolean);
+
+      options.push({
+         label: 'profiles',
+         kind: vscode.QuickPickItemKind.Separator
+      });
+
+      options = [...options, ...profileOptions];
+
+      options.push({
+         label: 'navigation',
+         kind: vscode.QuickPickItemKind.Separator
+      });
+
+      options.push({
+         label: '[Edit CMake Profiles]',
+         navigation: "edit_cmake_profile"
+      });
+
+      const selected = await vscode.window.showQuickPick(options, {
 			placeHolder: 'Select CMake Profile'
 		});
 
-      if (editString === selected) {
+      if (selected?.navigation === "edit_cmake_profile") {
 			vscode.commands.executeCommand('cmaketoolchains.configureProfiles');
 			return;
 		}
 
-      if (selected) {
-			vscode.workspace.getConfiguration().update('cmaketoolchains.cmakeSelectedProfile', selected, vscode.ConfigurationTarget.Workspace);
-			updateProfileStatusBar(selected);
+      if (selected?.value) {
+         extContext.selected.profile = selected.value;
+         extContext.saveSelected();
+			updateProfileStatusBar(selected.value);
+         await updateCompileCommands(extContext, selected.value);
 		}
    });
-   context.subscriptions.push(cmd);
+   extContext.context.subscriptions.push(cmd);
 }
 
 function updateProfileStatusBar(selectedProfile: string) {
@@ -44,3 +69,4 @@ function updateProfileStatusBar(selectedProfile: string) {
    profileStatusBar.tooltip = 'Click to change cmake profile';
    profileStatusBar.show();
 }
+

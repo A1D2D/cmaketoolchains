@@ -1,15 +1,29 @@
 import * as vscode from 'vscode';
-import { runSelectedTarget } from '../cmakeTools';
+import { ExtensionValueContext } from '../utilities/extensionContext';
+import { isRunDebugConfig, RunDebugConfig } from '../utilities/extensionInterfaces';
+import { TARGET_TYPE } from '../utilities/enums';
+import { queryLaunchConfigurations } from '../utilities/general';
+import { runTargetByName } from '../run_debug/run/run';
 
-export function registerRunTargetCommand(context: vscode.ExtensionContext) {
-
+export function registerRunTargetCommand(extContext: ExtensionValueContext) {
    const cmd = vscode.commands.registerCommand('cmaketoolchains.runTarget', async () => {
-      await vscode.commands.executeCommand('cmaketoolchains.buildTarget');
-      const selectedTarget: string = vscode.workspace.getConfiguration().get('cmaketoolchains.cmakeSelectedTarget') || '';
+      extContext.loadSelected();
+      let targetName: string | null = null;
+      let launchConfig: RunDebugConfig | null = null;
+      if(extContext.selected.type === TARGET_TYPE.launchConfig) {
+         const launchConfigurations = queryLaunchConfigurations(extContext).filter(isRunDebugConfig);
+         launchConfig = launchConfigurations.find(cfg => cfg.name === extContext.selected.target) ?? null;
+         targetName = launchConfig?.target ?? null;
+      } else {
+         targetName = extContext.selected.target;
+      }
+      if(!targetName) {
+         vscode.window.showErrorMessage("There is no selected target.");
+         return;
+      }
 
-      runSelectedTarget(selectedTarget);
-
-      // vscode.window.showInformationMessage('target Run: in progress');
+      runTargetByName(extContext, targetName, launchConfig);
    });
-   context.subscriptions.push(cmd);
+   
+   extContext.context.subscriptions.push(cmd);
 }

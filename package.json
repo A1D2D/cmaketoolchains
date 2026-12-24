@@ -1,9 +1,9 @@
 {
   "name": "cmaketoolchains",
   "displayName": "CMakeToolchains",
-  "description": "",
-  "version": "0.1.0",
-  "publisher": "a1d2d",
+  "description": "Vscode extension for configuring cmake, building and code execution.",
+  "publisher": "A1D2D",
+  "version": "0.0.6",
   "engines": {
     "vscode": "^1.87.0"
   },
@@ -19,6 +19,9 @@
     "url": "https://github.com/A1D2D/cmaketoolchains.git"
   },
   "main": "./dist/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
   "contributes": {
     "taskDefinitions": [
       {
@@ -34,6 +37,11 @@
       {
         "command": "cmaketoolchains.createProject",
         "title": "Create new CMake Project",
+        "category": "CMake Toolchains"
+      },
+      {
+        "command": "cmaketoolchains.changeWorkspaceFolder",
+        "title": "Changes the current selected workspace folder",
         "category": "CMake Toolchains"
       },
       {
@@ -117,12 +125,12 @@
         {
           "command": "cmaketoolchains.runTarget",
           "group": "navigation@4",
-          "when": "isCmakeProject"
+          "when": "isTargetRunable"
         },
         {
           "command": "cmaketoolchains.debugTarget",
           "group": "navigation@5",
-          "when": "isCmakeProject"
+          "when": "isTargetRunable"
         },
         {
           "command": "cmaketoolchains.configureSettings",
@@ -139,17 +147,26 @@
     "configuration": {
       "title": "Cmake Build Configurator",
       "properties": {
-        "cmaketoolchains.cmakeSelectedProfile": {
-          "type": "string",
-          "default": "",
-          "description": "selected cmake profile."
+        "cmaketoolchains.cmakeSelected": {
+          "type": "object",
+          "default": {},
+          "properties": {
+            "type": {
+              "type": "number"
+            },
+            "profile": {
+              "type": "string"
+            },
+            "config": {
+              "type": "string"
+            },
+            "target": {
+              "type": "string"
+            }
+          },
+          "description": "Currently selected CMake profile, configuration and target."
         },
-        "cmaketoolchains.cmakeSelectedTarget": {
-          "type": "string",
-          "default": "",
-          "description": "selected cmake target."
-        },
-        "cmaketoolchains.cmakeSyncOnBuild": {
+        "cmaketoolchains.syncOnBuild": {
           "type": "boolean",
           "default": true,
           "description": "configure cmake project on every build"
@@ -176,6 +193,15 @@
                 "type": "string",
                 "description": "Name of the toolchain."
               },
+              "platform": {
+                "type": "string",
+                "description": "Type of the platform the toolchian can run on.",
+                "default": "all"
+              },
+              "environmentScript": {
+                "type": "string",
+                "description": "A executable that configures the environment for both run and configuration with args"
+              },
               "toolsetFolder": {
                 "type": "string",
                 "description": "Toolset folder path."
@@ -196,9 +222,27 @@
                 "type": "string",
                 "description": "C++ Compiler executable path."
               },
+              "linker": {
+                "type": "string",
+                "description": "linker executable path."
+              },
               "debugger": {
                 "type": "string",
-                "description": "Debugger executable path."
+                "enum": [
+                  "llbd",
+                  "cppvsdbg",
+                  "cppdbg",
+                  "cpp"
+                ],
+                "default": "cpp",
+                "description": "Select your preferred debugger plugin."
+              },
+              "cmakeOptions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Extra CMake command line options."
               }
             }
           }
@@ -212,6 +256,11 @@
               "name": {
                 "type": "string",
                 "description": "Profile name (e.g., Debug)."
+              },
+              "platform": {
+                "type": "string",
+                "description": "Type of the platform the profile can run on.",
+                "default": "all"
               },
               "buildType": {
                 "type": "string",
@@ -253,7 +302,6 @@
             }
           }
         },
-        "cmaketoolchains.cmakeTargets": {},
         "cmaketoolchains.compileCommandTargets": {
           "type": "array",
           "default": [
@@ -308,14 +356,48 @@
           "type": "boolean",
           "default": true,
           "description": "Show notifications when compile commands are updated"
+        },
+        "cmaketoolchains.syncOnStartUp": {
+          "type": "boolean",
+          "default": true,
+          "description": "Sync all profiles when plugin is loaded and its a cmake project"
+        },
+        "cmaketoolchains.preferedDebuggerExtension": {
+          "type": "string",
+          "enum": [
+            "cppdebugger",
+            "lldb"
+          ],
+          "default": "cppdebugger",
+          "description": "Select your preferred debugger plugin."
         }
       }
     },
     "debuggers": [
       {
         "type": "cmake-toolchains",
-        "label": "Mock Debug",
+        "label": "cmake-debugger",
         "program": "./out/debugAdapter.js",
+        "initialConfigurations": [
+          {
+            "type": "cmake-toolchains",
+            "request": "launch",
+            "name": "CMake: Launch",
+            "target": "all"
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "CMake Toolchains: Launch Executable",
+            "description": "Build and launch a CMake executable.",
+            "body": {
+              "type": "cmake-toolchains",
+              "request": "launch",
+              "name": "CMake: Launch Executable",
+              "target": "all"
+            }
+          }
+        ],
         "configurationAttributes": {
           "launch": {
             "properties": {
@@ -329,15 +411,48 @@
                 "description": "executable."
               },
               "programArgs": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "programArgs"
+                "type": [
+                  "array",
+                  "string[]"
+                ],
+                "description": "Program arguments to pass to the executable.",
+                "default": []
               },
-              "setupCommands": {
+              "cwd": {
+                "type": "string",
+                "description": "Working directory for execution."
+              },
+              "environment": {
                 "type": "object",
-                "description": "Debugger setup options (compiled into debugger-specific setup commands)",
+                "properties": {
+                  "VAR1": {
+                    "type": "string"
+                  },
+                  "VAR2": {
+                    "type": "string"
+                  }
+                },
+                "description": "Additional environment variables for the build."
+              },
+              "runExternal": {
+                "type": "boolean",
+                "description": "Run in an external console if possible.",
+                "default": false
+              },
+              "debugger": {
+                "type": "string",
+                "enum": [
+                  "llbd",
+                  "cppvsdbg",
+                  "cppdbg",
+                  "cpp"
+                ],
+                "default": "cpp",
+                "description": "Select your preferred debugger plugin."
+              },
+              "debugOptions": {
+                "type": "object",
+                "description": "Debugger options",
                 "properties": {
                   "prettyPrinting": {
                     "type": "boolean",
@@ -349,54 +464,123 @@
                     "default": false,
                     "description": "Disable address space layout randomization"
                   },
-                  "rawCommands": {
+                  "stopAtEntry": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "stop at entry"
+                  },
+                  "logEngine": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "engine loggin only for cppgdb or cppvsgdb"
+                  },
+                  "logTrace": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "trace loggin only for cppgdb or cppvsgdb"
+                  },
+                  "logTraceResponse": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "trace response loggin only for cppgdb or cppvsgdb"
+                  },
+                  "sourceMappings": {
+                    "type": "object",
+                    "default": {},
+                    "description": "Maps source paths from the debug information to local source paths.",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "breakpoints": {
                     "type": "array",
-                    "description": "Advanced: raw debugger commands (GDB/LLDB only)",
+                    "default": [],
+                    "description": "Breakpoints to add when launching the debugger.",
                     "items": {
-                      "type": "object",
-                      "required": [
-                        "text"
-                      ],
-                      "properties": {
-                        "text": {
-                          "type": "string",
-                          "description": "Debugger command (MI or console)"
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "title": "Source Breakpoint",
+                          "description": "Break at a specific source file and line.",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "source"
+                              ]
+                            },
+                            "enabled": {
+                              "type": "boolean",
+                              "default": true
+                            },
+                            "file": {
+                              "type": "string",
+                              "description": "Source file path. Supports ${workspaceFolder}."
+                            },
+                            "line": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "description": "Source line number (1-based)."
+                            },
+                            "condition": {
+                              "type": "string",
+                              "description": "Only break when this expression evaluates to true."
+                            },
+                            "hitCondition": {
+                              "type": "string",
+                              "description": "Only break when the hit condition is satisfied."
+                            },
+                            "logMessage": {
+                              "type": "string",
+                              "description": "Log message instead of stopping execution."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "file",
+                            "line"
+                          ],
+                          "additionalProperties": false
                         },
-                        "description": {
-                          "type": "string",
-                          "description": "Optional description for the command"
-                        },
-                        "ignoreFailures": {
-                          "type": "boolean",
-                          "default": false,
-                          "description": "Ignore command failure and continue debugging"
+                        {
+                          "type": "object",
+                          "title": "Function Breakpoint",
+                          "description": "Break when a function is called.",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "function"
+                              ]
+                            },
+                            "enabled": {
+                              "type": "boolean",
+                              "default": true
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "Function name, e.g. main or MyClass::update."
+                            },
+                            "condition": {
+                              "type": "string",
+                              "description": "Only break when this expression evaluates to true."
+                            },
+                            "hitCondition": {
+                              "type": "string",
+                              "description": "Only break when the hit condition is satisfied."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name"
+                          ],
+                          "additionalProperties": false
                         }
-                      }
+                      ]
                     }
                   }
                 },
                 "additionalProperties": false
-              },
-              "workDir": {
-                "type": "string",
-                "description": "workDir"
-              },
-              "environment": {
-                "type": "object",
-                "description": "Additional environment variables.",
-                "additionalProperties": {
-                  "type": "string"
-                }
-              },
-              "runAdmin": {
-                "type": "boolean",
-                "description": "runAdmin",
-                "default": false
-              },
-              "runExternal": {
-                "type": "boolean",
-                "description": "runExternal",
-                "default": false
               }
             }
           }
@@ -420,19 +604,21 @@
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",
-    "@types/node": "^24.13.3",
+    "@types/node": "24.x",
     "@types/vscode": "^1.87.0",
-    "@typescript-eslint/eslint-plugin": "^8.31.1",
-    "@typescript-eslint/parser": "^8.31.1",
-    "@vscode/test-cli": "^0.0.11",
-    "@vscode/test-electron": "^2.5.2",
-    "esbuild": "^0.25.3",
-    "eslint": "^9.25.1",
-    "mocha": "^11.3.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.0.0",
+    "esbuild": "^0.28.1",
+    "eslint": "^10.5.0",
     "npm-run-all": "^4.1.5",
-    "typescript": "^5.8.3"
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.61.1"
   },
   "dependencies": {
     "jsonc-parser": "^3.3.1"
+  },
+  "overrides": {
+    "diff": "^8.0.4",
+    "serialize-javascript": "^7.0.6"
   }
 }

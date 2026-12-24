@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
+import { ExtensionValueContext } from '../utilities/extensionContext';
 
 interface CompileCommandsTarget {
    extension: string;
@@ -56,12 +57,10 @@ export class CompileCommandsManager {
       const config = vscode.workspace.getConfiguration('clangd');
       const currentArgs = config.get<string[]>('arguments') || [];
 
-      // Remove any existing compile-commands-dir arguments
       const filteredArgs = currentArgs.filter(arg =>
          !arg.startsWith('--compile-commands-dir=')
       );
 
-      // Add the new compile-commands-dir argument
       const compileCommandsDir = path.dirname(path.join(buildDir, 'compile_commands.json'));
       filteredArgs.push(`--compile-commands-dir=${compileCommandsDir}`);
 
@@ -81,13 +80,11 @@ export class CompileCommandsManager {
 
       for (const target of targets) {
          try {
-            // Check if extension is available (optional check)
             if (!this.isExtensionAvailable(target.extension)) {
                console.log(`Extension ${target.extension} not found, skipping...`);
                continue;
             }
 
-            // Special handling for clangd
             if (target.extension === 'llvm-vs-code-extensions.vscode-clangd') {
                await this.updateClangdConfig(buildDir);
             } else {
@@ -104,7 +101,6 @@ export class CompileCommandsManager {
          }
       }
 
-      // Show summary notification
       const successful = results.filter(r => r.success).length;
       const failed = results.filter(r => !r.success).length;
 
@@ -130,8 +126,10 @@ export class CompileCommandsManager {
    }
 }
 
-export async function updateCompileCommandsEx(buildDir: string) {
-   const config = vscode.workspace.getConfiguration('C_Cpp');
-   await config.update('default.compileCommands', path.join(buildDir, 'compile_commands.json'), vscode.ConfigurationTarget.Workspace);
-   return;
+export async function updateCompileCommands(extContext: ExtensionValueContext, proifleName: string) {
+	const manager = new CompileCommandsManager(extContext.context);
+   const profileInfo = extContext.profileInfoMap.get(proifleName);
+   if(profileInfo?.buildPath) {
+      await manager.updateCompileCommands(profileInfo?.buildPath);
+   }
 }

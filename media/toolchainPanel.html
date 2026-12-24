@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+   <meta charset="UTF-8">
+   <meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src {{csp}}; script-src 'nonce-{{nonce}}';">
+   <title>Toolchains</title>
+   <link rel="stylesheet" href="{{style}}">
+</head>
+
+<body>
+   <div class="layout">
+      <h1 class="page-title">Toolchains</h1>
+      <div class="container">
+         <div class="sidebar">
+            <div class="topnav">
+               <button id="add" title="Add">+</button>
+               <button id="remove" title="Remove">–</button>
+               <button id="duplicate" title="Duplicate">⧉</button>
+               <button id="down" title="Move down">˅</button>
+               <button id="up" title="Move up">˄</button>
+            </div>
+            <select id="toolchain-list" class="item-list" size="10" aria-label="Toolchains"></select>
+         </div>
+         <div class="main">
+            <p id="empty">Nothing here yet. Press + to add one.</p>
+            <div id="editor">
+               <div class="field-row">
+                  <label for="name">Name:</label>
+                  <div class="field-input">
+                     <div class="combo"><input type="text" id="name" list="name-options" spellcheck="false" placeholder="Enter name..."><datalist
+                           id="name-options">
+                           <option value="Mingw-Clang">
+                           <option value="Mingw-GCC">
+                           <option value="clang-cl">
+                           <option value="CL">
+                           <option value="GNU">
+                        </datalist>
+                     </div>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="platform">Platform:</label>
+                  <div class="field-input">
+                     <select id="platform">
+                        <option value="">(not set)</option>
+                        <option>all</option>
+                        <option>windows</option>
+                        <option>linux</option>
+                        <option>macos</option>
+                     </select>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="toolsetFolder">Toolset folder:</label>
+                  <div class="field-input">
+                     <input type="text" id="toolsetFolder" spellcheck="false" placeholder="Enter or choose path...">
+                     <button type="button" data-browse="toolsetFolder" title="Browse">📁</button>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="environmentScript">Env. script:</label>
+                  <div class="field-input">
+                     <input type="text" id="environmentScript" spellcheck="false" placeholder="Enter script command.">
+                     <button type="button" data-browse="environmentScript" title="Browse">📁</button>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="cmake">CMake:</label>
+                  <div class="field-input">
+                     <div class="combo">
+                        <input type="text" id="cmake" list="cmake-options" spellcheck="false" placeholder="Enter or choose path...">
+                        <datalist id="cmake-options">
+                           <option value="cmake">
+                        </datalist>
+                     </div>
+                     <button type="button" data-browse="cmake" title="Browse">📁</button>
+                     <button type="button" data-search="cmake" title="Find on PATH">🔍</button>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="buildTool">Build tool:</label>
+                  <div class="field-input">
+                     <div class="combo">
+                        <input type="text" id="buildTool" list="buildTool-options" spellcheck="false" placeholder="Enter or choose path...">
+                        <datalist id="buildTool-options">
+                           <option value="ninja">
+                           <option value="make">
+                        </datalist>
+                     </div>
+                     <button type="button" data-browse="buildTool" title="Browse">📁</button>
+                     <button type="button" data-search="buildTool" title="Find on PATH">🔍</button>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="ccompiler">C compiler:</label>
+                  <div class="field-input">
+                     <div class="combo">
+                        <input type="text" id="ccompiler" list="ccompiler-options" spellcheck="false" placeholder="Enter or choose path...">
+                        <datalist id="ccompiler-options">
+                           <option value="gcc">
+                           <option value="clang">
+                           <option value="cl">
+                           <option value="clang-cl">
+                        </datalist>
+                     </div>
+                     <button type="button" data-browse="ccompiler" title="Browse">📁</button>
+                     <button type="button" data-search="ccompiler" title="Find on PATH">🔍</button>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="cppcompiler">C++ compiler:</label>
+                  <div class="field-input">
+                     <div class="combo">
+                        <input type="text" id="cppcompiler" list="cppcompiler-options" spellcheck="false" placeholder="Enter or choose path...">
+                        <datalist id="cppcompiler-options">
+                           <option value="g++">
+                           <option value="clang++">
+                           <option value="cl">
+                           <option value="clang-cl">
+                        </datalist>
+                     </div>
+                     <button type="button" data-browse="cppcompiler" title="Browse">📁</button>
+                     <button type="button" data-search="cppcompiler" title="Find on PATH">🔍</button>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="linker">Linker:</label>
+                  <div class="field-input">
+                     <div class="combo"><input type="text" id="linker" list="linker-options" spellcheck="false" placeholder="Enter or choose path...">
+                        <datalist id="linker-options">
+                           <option value="ld">
+                           <option value="lld">
+                           <option value="link">
+                        </datalist>
+                     </div>
+                     <button type="button" data-browse="linker" title="Browse">📁</button>
+                     <button type="button" data-search="linker" title="Find on PATH">🔍</button>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="debugger">Debugger:</label>
+                  <div class="field-input">
+                     <select id="debugger">
+                        <option value="">(not set)</option>
+                        <option>lldb</option>
+                        <option>cpp</option>
+                        <option>cppvsdbg</option>
+                        <option>cppdbg</option>
+                     </select>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="cmakeOptions">CMake options:</label>
+                  <div class="field-input">
+                     <textarea id="cmakeOptions" placeholder="-DCMAKE_FOO=bar\n-DENABLE_FEATURE=ON"></textarea>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+      <div class="bottomnav">
+         <span id="error" role="alert"></span>
+         <button id="reload">Reload</button>
+         <button id="save">Save</button>
+      </div>
+   </div>
+   <script nonce="{{nonce}}" src="{{script}}"></script>
+</body>
+
+</html>

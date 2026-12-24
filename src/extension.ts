@@ -1,70 +1,74 @@
 import * as vscode from 'vscode';
+import { ExtensionValueContext } from './utilities/extensionContext';
+import { getPlatform, getWorkspaceFolder } from './cmakeTools/generalUtilities';
+import { loadAllAvaliableProfiles, registerBuildTargetCommand, registerChangeWorkspaceFolderCommand, registerCompileCommandsCommand, registerConfigureProfilesCommand, registerConfigureSettingsCommand, registerConfigureTargetsCommand, registerConfigureToolchainsCommand, registerDebugTargetCommand, registerRunTargetCommand, registerSelectProfileCommand, registerSelectTargetCommand, registerSyncCMakeCommand } from './commands';
+import { isElevated } from './utilities/general';
+import { registerDebugConfigurationProvider } from './run_debug/debug/debuggerAdapter';
+import { registerCreateProjectCommand } from './commands/interfaceCmd/createProjectCmd';
 
-import {
-	registerSelectProfileCommand,
-	registerSelectTargetCommand,
-	registerRunTargetCommand,
-	registerBuildTargetCommand,
-	registerConfigureSettingsCommand,
-	registerSyncCMakeCommand,
-	registerConfigureToolchainsCommand,
-	registerConfigureProfilesCommand,
-	registerConfigureTargetsCommand, 
-	registerDebugTargetCommand,
-	registerCompileCommandsCommand
-} from './commands';
-import { initProjectFolder, PsudoTerminalManager, setContext, setTerminalMannager, terminalMrg } from './globals';
-import { isCMakeProject, updateContext } from './cmakeTools/utilities';
-import { onTaskEnded } from './cmakeTools/runDebug';
-import { registerCreateProjectCommand } from './commands/createProjectCmd';
+let extContext: ExtensionValueContext | null = null;
 
 export async function activate(context: vscode.ExtensionContext) {
-	console.log('Extension "cmaketoolchains" is now active!');
+	const projectFolder = await getWorkspaceFolder(context);
+	registerChangeWorkspaceFolderCommand(context);
+	
+	if(!projectFolder) { return; }
 
-	updateContext();
+	if (!extContext) {
+		extContext = new ExtensionValueContext(context, projectFolder);
+	}
+	if(!extContext) {
+		return;
+	}
 
-	initProjectFolder();
+	registerCreateProjectCommand(extContext);
 
-	setContext(context);
+	extContext.updateCMakeContext().then(() => {
+		if(extContext && extContext.isCMakeProject && vscode.workspace.getConfiguration().get('cmaketoolchains.syncOnStartUp')) {
+			loadAllAvaliableProfiles(extContext);
+		}
+	});
 
-	const terminalMrg = new PsudoTerminalManager();
-	terminalMrg.init(context);
-	setTerminalMannager(terminalMrg);
+	extContext.platform = getPlatform();
+	extContext.elevated = isElevated();
+	extContext.updateAvaliableExtensions();
 
-	registerSelectProfileCommand(context);
-	registerSelectTargetCommand(context);
-	registerBuildTargetCommand(context);
-	registerRunTargetCommand(context);
-	registerDebugTargetCommand(context);
+	const list = await extContext.launchConfigMrg.load();
+
+	const message = `CMakeToolchains started on ${extContext.platform} platform ${ extContext.elevated ? "with" : "with out"} elevated privilages!`;
+	console.log(message);
+
+	//Sync:
+	registerSelectProfileCommand(extContext);
+	registerSyncCMakeCommand(extContext);
+	//Build:
+	registerSelectTargetCommand(extContext);
+	registerBuildTargetCommand(extContext);
+	//Run:
+	registerRunTargetCommand(extContext);
+	registerDebugTargetCommand(extContext);
+	//other:
 	registerConfigureSettingsCommand(context);
-	registerSyncCMakeCommand(context);
-	registerConfigureToolchainsCommand(context);
-	registerConfigureProfilesCommand(context);
-	registerConfigureTargetsCommand(context);
+	registerConfigureToolchainsCommand(extContext);
+	registerConfigureProfilesCommand(extContext);
+	registerConfigureTargetsCommand(extContext);
 	registerCompileCommandsCommand(context);
-	registerCreateProjectCommand(context);
 
 	context.subscriptions.push(
-		vscode.workspace.onDidCreateFiles(updateContext),
-		vscode.workspace.onDidDeleteFiles(updateContext),
-		vscode.workspace.onDidRenameFiles(updateContext),
-		vscode.workspace.onDidChangeWorkspaceFolders(updateContext),
-		vscode.tasks.onDidEndTaskProcess(onTaskEnded),
+		vscode.workspace.onDidCreateFiles(() => {extContext?.updateCMakeContext();}),
+		vscode.workspace.onDidDeleteFiles(() => {extContext?.updateCMakeContext();}),
+		vscode.workspace.onDidRenameFiles(() => {extContext?.updateCMakeContext();}),
+		vscode.workspace.onDidChangeWorkspaceFolders(() => {extContext?.updateCMakeContext();}),
+		vscode.extensions.onDidChange(() => {extContext?.updateAvaliableExtensions();})
 	);
 
-	context.subscriptions.push(
-		vscode.tasks.registerTaskProvider("cmaketoolchains-run", {
-			provideTasks() {
-				return [];
-			},
+	registerDebugConfigurationProvider(extContext);
+}
 
-			resolveTask(task) {
-				return task;
-			}
-		})
-	);
-
-	if(await isCMakeProject()) {
-		vscode.commands.executeCommand("cmaketoolchains.syncCMake");
+export function deactivate() {
+	if (extContext) {
+		extContext.cleanup();
+		extContext = null;
 	}
 }
+

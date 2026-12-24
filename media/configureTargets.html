@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src {{csp}}; script-src 'nonce-{{nonce}}';">
+   <title>Configure Targets</title>
+   <link rel="stylesheet" href="{{style}}">
+</head>
+<body>
+   <div class="layout">
+      <h1 class="page-title">Configure Targets</h1>
+      <div class="container">
+         <div class="sidebar">
+            <div class="topnav">
+               <button id="add" title="Add">+</button>
+               <button id="remove" title="Remove">–</button>
+               <button id="duplicate" title="Duplicate">⧉</button>
+               <button id="down" title="Move down">˅</button>
+               <button id="up" title="Move up">˄</button>
+            </div>
+            <select id="target-list" class="item-list" size="10" aria-label="Configure Targets"></select>
+         </div>
+         <div class="main">
+            <p id="empty">Nothing here yet. Press + to add one.</p>
+            <div id="editor">
+               <div class="field-row">
+                  <label for="name">Name:</label>
+                  <div class="field-input">
+                     <input type="text" id="name" spellcheck="false">
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="target">Target:</label>
+                  <div class="field-input">
+                     <input type="text" id="target" spellcheck="false">
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="debugger">Debugger:</label>
+                  <div class="field-input">
+                     <select id="debugger"><option value="">(not set)</option><option>lldb</option><option>cppvsdbg</option><option>cppdbg</option></select>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="executable">Executable:</label>
+                  <div class="field-input">
+                     <input type="text" id="executable" spellcheck="false">
+                     <button type="button" data-browse="executable" title="Browse">📁</button>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="programArgs">Arguments:</label>
+                  <div class="field-input">
+                     <textarea id="programArgs" rows="3" placeholder="One argument per line"></textarea>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="cwd">Working directory:</label>
+                  <div class="field-input">
+                     <input type="text" id="cwd" spellcheck="false">
+                     <button type="button" data-browse="cwd" title="Browse">📁</button>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="environment">Environment:</label>
+                  <div class="field-input">
+                     <textarea id="environment" rows="3" placeholder="KEY=VALUE per line"></textarea>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="debugOptions.sourceMappings">Source mappings:</label>
+                  <div class="field-input">
+                     <textarea id="debugOptions.sourceMappings" rows="3" placeholder="from=to per line"></textarea>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="settings">Setting Flags:</label>
+                  <div class="field-input">
+                     <label class="runExternalLable">
+                        <input type="checkbox" id="runExternal">
+                        <span>Run External</span>
+                     </label>
+                     <label class="prettyPrintingLable">
+                        <input type="checkbox" id="debugOptions.prettyPrinting">
+                        <span>Pretty Printing</span>
+                     </label>
+                     <label class="disableASLRLable">
+                        <input type="checkbox" id="debugOptions.disableASLR">
+                        <span>Disable ASLR</span>
+                     </label>
+                     <label class="stopAtEntryLable">
+                        <input type="checkbox" id="debugOptions.stopAtEntry">
+                        <span>Stop At Entry</span>
+                     </label>
+                     <label class="logEngineLable">
+                        <input type="checkbox" id="debugOptions.logEngine">
+                        <span>Log Engine</span>
+                     </label>
+                     <label class="logTraceLable">
+                        <input type="checkbox" id="debugOptions.logTrace">
+                        <span>Log Trace</span>
+                     </label>
+                     <label class="logTraceResponseLable">
+                        <input type="checkbox" id="debugOptions.logTraceResponse">
+                        <span>Log Responses</span>
+                     </label>
+                     <label class="logTraceResponseLable">
+                        <input type="checkbox" id="debugOptions.logTraceResponse">
+                        <span>Log Responses</span>
+                     </label>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="breakpoints">Breakpoints:</label>
+                  <div class="field-input">
+                     <div id="breakpoints">
+                        <button type="button" id="addBreakpoint">+ Breakpoint</button>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+      <div class="bottomnav">
+         <span id="error" role="alert"></span>
+         <button id="reload">Reload</button>
+         <button id="save">Save</button>
+      </div>
+   </div>
+   <script nonce="{{nonce}}" src="{{script}}"></script>
+</body>
+</html>

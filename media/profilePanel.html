@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+   <meta charset="UTF-8">
+   <meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src {{csp}}; script-src 'nonce-{{nonce}}';">
+   <title>Profiles</title>
+   <link rel="stylesheet" href="{{style}}">
+</head>
+
+<body>
+   <div class="layout">
+      <h1 class="page-title">Profiles</h1>
+      <div class="container">
+         <div class="sidebar">
+            <div class="topnav">
+               <button id="add" title="Add">+</button>
+               <button id="remove" title="Remove">–</button>
+               <button id="duplicate" title="Duplicate">⧉</button>
+               <button id="down" title="Move down">˅</button>
+               <button id="up" title="Move up">˄</button>
+            </div>
+            <select id="profile-list" class="item-list" size="10" aria-label="Profiles"></select>
+         </div>
+         <div class="main">
+            <p id="empty">Nothing here yet. Press + to add one.</p>
+            <div id="editor">
+               <div class="field-row">
+                  <label for="name">Name:</label>
+                  <div class="field-input">
+                     <input type="text" id="name" spellcheck="false" placeholder="Enter name...">
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="platform">Platform:</label>
+                  <div class="field-input">
+                     <select id="platform">
+                        <option value="">(not set)</option>
+                        <option>all</option>
+                        <option>windows</option>
+                        <option>linux</option>
+                        <option>macos</option>
+                     </select>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="buildType">Build type:</label>
+                  <div class="field-input">
+                     <div class="combo">
+                        <input type="text" id="buildType" list="buildType-options" spellcheck="false" placeholder="Enter build type...">
+                        <datalist id="buildType-options">
+                           <option value="Debug">
+                           <option value="Release">
+                           <option value="RelWithDebInfo">
+                           <option value="MinSizeRel">
+                        </datalist>
+                     </div>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="toolchain">Toolchain:</label>
+                  <div class="field-input">
+                     <div class="combo">
+                        <input type="text" id="toolchain" list="toolchain-options" spellcheck="false" placeholder="Enter or pick toolchain...">
+                        <datalist id="toolchain-options">
+                        </datalist>
+                     </div>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="generator">Generator:</label>
+                  <div class="field-input">
+                     <div class="combo">
+                        <input type="text" id="generator" list="generator-options" spellcheck="false" placeholder="Pick Generator...">
+                        <datalist id="generator-options">
+                           <option value="Ninja">
+                           <option value="Ninja Multi-Config">
+                           <option value="Unix Makefiles">
+                           <option value="NMake Makefiles">
+                        </datalist>
+                     </div>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="buildDirectory">Build directory:</label>
+                  <div class="field-input">
+                     <input type="text" id="buildDirectory" spellcheck="false" list="buildDirectory-options" placeholder="Enter or choose path...">
+                     <datalist id="buildDirectory-options">
+                        <option value="build">
+                        <option value="build/debug">
+                        <option value="build/release">
+                        <option value="build/relwithdebinfo">
+                        <option value="build/minsizerel">
+                     </datalist>
+                     <button type="button" data-browse="buildDirectory" title="Browse">📁</button>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="cmakeOptions">CMake options:</label>
+                  <div class="field-input">
+                     <textarea id="cmakeOptions" placeholder="-DCMAKE_FOO=bar\n-DENABLE_FEATURE=ON"></textarea>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="buildOptions">Build options:</label>
+                  <div class="field-input">
+                     <textarea id="buildOptions" placeholder="-j4\n--target install"></textarea>
+                  </div>
+               </div>
+               <div class="field-row">
+                  <label for="environment">Variables:</label>
+                  <div class="field-input">
+                     <textarea id="environment" placeholder="KEY=value per line"></textarea>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+      <div class="bottomnav">
+         <span id="error" role="alert"></span>
+         <button id="reload">Reload</button>
+         <button id="save">Save</button>
+      </div>
+   </div>
+   <script nonce="{{nonce}}" src="{{script}}"></script>
+</body>
+
+</html>

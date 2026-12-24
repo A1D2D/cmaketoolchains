@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { CompileCommandsManager } from '../cmakeTools';
+import { CompileCommandsManager } from '../cmakeTools/compileCommands';
 
 
 export function registerCompileCommandsCommand(context: vscode.ExtensionContext) {

@@ -1,28 +1,29 @@
 import * as vscode from 'vscode';
-import { runCMakeSyncCommand, runCMakeTargetBuild } from '../cmakeTools';
-import { buildPath, projectPath } from '../globals';
+import { buildTargetByName, runCMakeBuild } from '../buildTargets/build';
+import { ExtensionValueContext } from '../utilities/extensionContext';
+import { isRunDebugConfig, RunDebugConfig } from '../utilities/extensionInterfaces';
+import { TARGET_TYPE } from '../utilities/enums';
+import { queryLaunchConfigurations } from '../utilities/general';
 
-export function registerBuildTargetCommand(context: vscode.ExtensionContext) {
+export function registerBuildTargetCommand(extContext: ExtensionValueContext) {
    const cmd = vscode.commands.registerCommand('cmaketoolchains.buildTarget', async () => {
-
-      const selectedTargetName: string = vscode.workspace.getConfiguration().get('cmaketoolchains.cmakeSelectedTarget') || '';
-
-      if(!buildPath || !projectPath) {
-         vscode.window.showErrorMessage('No buildPath or projectPath');
+      extContext.loadSelected();
+      let targetName: string | null = null;
+      let launchConfig: RunDebugConfig | null = null;
+      if(extContext.selected.type === TARGET_TYPE.launchConfig) {
+         const launchConfigurations = queryLaunchConfigurations(extContext).filter(isRunDebugConfig);
+         launchConfig = launchConfigurations.find(cfg => cfg.name === extContext.selected.target) ?? null;
+         targetName = launchConfig?.target ?? null;
+      } else {
+         targetName = extContext.selected.target;
+      }
+      if(!targetName) {
+         vscode.window.showErrorMessage("There is no selected target.");
          return;
       }
-      if(vscode.workspace.getConfiguration().get('cmaketoolchains.cmakeSyncOnBuild')) {
-         try {
-            await runCMakeSyncCommand(projectPath);
-         } catch (error) {
-            vscode.window.showErrorMessage(`${error}`);
-         }
-      }
-      try {
-         await runCMakeTargetBuild(projectPath, buildPath, selectedTargetName);
-      } catch (error) {
-         vscode.window.showErrorMessage(`${error}`);
-      }
+
+      buildTargetByName(extContext, targetName, launchConfig);
    });
-   context.subscriptions.push(cmd);
+   
+   extContext.context.subscriptions.push(cmd);
 }
