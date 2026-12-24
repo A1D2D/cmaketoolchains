@@ -1,9 +1,10 @@
 import * as vscode from 'vscode';
 import { CompileCommandsManager } from '../cmakeTools/compileCommands';
+import { ExtensionValueContext } from '../utilities/extensionContext';
 
 
-export function registerCompileCommandsCommand(context: vscode.ExtensionContext) {
-   const manager = new CompileCommandsManager(context);
+export function registerCompileCommandsCommand(extContext: ExtensionValueContext) {
+   const manager = new CompileCommandsManager(extContext.context);
 
    const showStatusCommand = vscode.commands.registerCommand('cmaketoolchains.showCompileCommandStatus', () => {
       const status = manager.getConfigurationStatus();
@@ -15,7 +16,8 @@ export function registerCompileCommandsCommand(context: vscode.ExtensionContext)
          modal: true,
          detail: statusText
       });
+      extContext.console.log('info', statusText);
    });
 
-   context.subscriptions.push(showStatusCommand);
+   extContext.context.subscriptions.push(showStatusCommand);
 }

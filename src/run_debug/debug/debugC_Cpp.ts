@@ -76,5 +76,6 @@ export async function debugWithC_CPP(extContext: ExtensionValueContext, config: 
       }, 1000);
    } else {
       vscode.window.showErrorMessage('Failed to start debugger');
+      extContext.console.log('error', 'Failed to start debugger');
    }
 }

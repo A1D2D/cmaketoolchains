@@ -75,7 +75,6 @@ export async function getWorkspaceFolder(context: vscode.ExtensionContext, force
    const folders = vscode.workspace.workspaceFolders;
 
    if (!folders || folders.length === 0) {
-      vscode.window.showErrorMessage('No workspace folder open!');
       return undefined;
    }
 

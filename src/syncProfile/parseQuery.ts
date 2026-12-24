@@ -3,6 +3,7 @@ import * as vscode from 'vscode';
 import path from "node:path";
 import * as fs from 'fs';
 import { BuildTarget, BuildToolCompilerEnv } from '../utilities/extensionInterfaces';
+import { ExtensionValueContext } from '../utilities/extensionContext';
 
 async function findIndexFile(replyDir: string): Promise<string | null> {
    const files = await fs.promises.readdir(replyDir);
@@ -10,10 +11,11 @@ async function findIndexFile(replyDir: string): Promise<string | null> {
    return indexFile ? path.join(replyDir, indexFile) : null;
 }
 
-export function getCMakeCompilerInfo(buildDir: string) : BuildToolCompilerEnv | null {
+export function getCMakeCompilerInfo(extContext: ExtensionValueContext, buildDir: string) : BuildToolCompilerEnv | null {
    const cacheFilePath = path.join(buildDir || '', 'CMakeCache.txt');
    if (!fs.existsSync(cacheFilePath)) {
       vscode.window.showErrorMessage('CMake File API index file not found');
+      extContext.console.log('error', 'CMake File API index file not found');
       return null;
    }
    const cache = fs.readFileSync(cacheFilePath, 'utf-8');
@@ -25,11 +27,12 @@ export function getCMakeCompilerInfo(buildDir: string) : BuildToolCompilerEnv | 
    };
 }
 
-export async function parseCMakeFileApiReply(buildDir: string): Promise<Map<string, BuildTarget[]> | null> {
+export async function parseCMakeFileApiReply(extContext: ExtensionValueContext, buildDir: string): Promise<Map<string, BuildTarget[]> | null> {
    const replyDir = path.join(buildDir || '', '.cmake', 'api', 'v1', 'reply');
    let file: string | null = await findIndexFile(replyDir);
    if (!file) {
       vscode.window.showErrorMessage('CMake File API index file not found');
+      extContext.console.log('error', 'CMake File API index file not found');
       return null;
    }
    let raw = fs.readFileSync(file, 'utf8');

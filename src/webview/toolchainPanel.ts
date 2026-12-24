@@ -34,6 +34,7 @@ export async function openToolchainPanel(extContext: ExtensionValueContext) {
          return true;
       } catch (e) {
          vscode.window.showErrorMessage(`Could not save toolchains: ${e}`);
+         extContext.console.log('error', `Could not save toolchains: ${e}`);
          return false;
       }
    };
@@ -48,6 +49,7 @@ export async function openToolchainPanel(extContext: ExtensionValueContext) {
                break;
             case 'error':
                vscode.window.showErrorMessage(`Toolchain panel: ${msg.message}`);
+               extContext.console.log('error', `Toolchain panel: ${msg.message}`);
                break;
             case 'draft':
                unsaved = msg.toolchains;
@@ -77,12 +79,14 @@ export async function openToolchainPanel(extContext: ExtensionValueContext) {
                   current.webview.postMessage({ type: 'picked', request: msg.request, path: found });
                } else {
                   vscode.window.showInformationMessage(`Not found on PATH: ${names.join(', ')}`);
+                  extContext.console.log('info', `Not found on PATH: ${names.join(', ')}`);
                }
                break;
             }
          }
       } catch (e) {
          vscode.window.showErrorMessage(`Toolchain panel: ${e}`);
+         extContext.console.log('error', `Toolchain panel: ${e}`);
       }
    });
 

@@ -29,6 +29,7 @@ export function registerSelectTargetCommand(extContext: ExtensionValueContext) {
       let profileInfo: ProifleInfo | null = extContext.profileInfoMap.get(selectedProfile) || null;
 
       while(!profileInfo) {
+         extContext.console.log('error', "Current profile is not loaded.");
          const action = await vscode.window.showWarningMessage(
             "Current profile is not loaded. press Sync.",
             'Sync Selected profile'
@@ -47,6 +48,7 @@ export function registerSelectTargetCommand(extContext: ExtensionValueContext) {
       switch (configNames.length) {
          case 0:
             vscode.window.showErrorMessage("There is no valid configuration in the build.");
+            extContext.console.log('error', "There is no valid configuration in the build.");
             return 0;
          case 1:
             extContext.selected.config = null;
@@ -169,6 +171,7 @@ async function targetSelector(extContext: ExtensionValueContext, selectedProfile
    switch (configNames.length) {
       case 0:
          vscode.window.showErrorMessage("There is no valid configuration in the build.");
+         extContext.console.log('error', "There is no valid configuration in the build.");
          return 0;
       case 1: {
          extContext.selected.config = null;

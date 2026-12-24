@@ -51,6 +51,7 @@ export async function runCMakeSync(extContext: ExtensionValueContext, profile: P
 
    if (!buildPath) {
       vscode.window.showErrorMessage("Build path undefined.");
+      extContext.console.log('error', "Build path undefined.");
       throw new Error("[Error] Build path undefined.");
    }
 
@@ -142,8 +143,8 @@ export async function runCMakeSync(extContext: ExtensionValueContext, profile: P
    syncTerminal.writeSuccess('CMake finished successfully.');
    syncTerminal.writeInfo("parse file API");
 
-   const profileConfigurations = await parseCMakeFileApiReply(buildPath) ?? undefined;
-   const buildToolCompilerEnv = getCMakeCompilerInfo(buildPath) ?? undefined;
+   const profileConfigurations = await parseCMakeFileApiReply(extContext, buildPath) ?? undefined;
+   const buildToolCompilerEnv = getCMakeCompilerInfo(extContext, buildPath) ?? undefined;
 
    if(profileConfigurations || buildToolCompilerEnv || buildPath) {
       extContext.profileInfoMap.set(profile.name, {
@@ -154,7 +155,6 @@ export async function runCMakeSync(extContext: ExtensionValueContext, profile: P
    } else {
       extContext.profileInfoMap.delete(profile.name);
    }
-   
-   vscode.window.showInformationMessage("Succesful api reply parse");
+   extContext.console.log('info', "Succesful api reply parse");
    await updateCompileCommands(extContext, profile.name);
 }

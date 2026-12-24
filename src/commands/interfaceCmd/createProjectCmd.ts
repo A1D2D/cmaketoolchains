@@ -1,8 +1,9 @@
 import path from 'path';
 import * as vscode from 'vscode';
 import { createTemplateAtDirectory, getTemplateFromPath, getTemplateName } from '../../utilities/templateManager';
+import { ExtensionValueContext } from '../../utilities/extensionContext';
 
-export function registerCreateProjectCommand(context: vscode.ExtensionContext) {
+export function registerCreateProjectCommand(extContext: ExtensionValueContext) {
    const cmd = vscode.commands.registerCommand('cmaketoolchains.createProject', async () => {
       const config = vscode.workspace.getConfiguration('cmaketoolchains');
       const userTemplatePaths: string[] = config.get('templatePaths') || [""];
@@ -11,7 +12,7 @@ export function registerCreateProjectCommand(context: vscode.ExtensionContext) {
 
       //ADD plugin spec temp
       const templatesPath = vscode.Uri.joinPath(
-         context.extensionUri,
+         extContext.context.extensionUri,
          "resources",
          "templates"
       );
@@ -94,7 +95,7 @@ export function registerCreateProjectCommand(context: vscode.ExtensionContext) {
          projectName
       );
 
-      if(!await createTemplateAtDirectory(context, folders[0].fsPath, template, projectName)) {
+      if(!await createTemplateAtDirectory(extContext, folders[0].fsPath, template, projectName)) {
          return;
       }
 
@@ -129,5 +130,5 @@ export function registerCreateProjectCommand(context: vscode.ExtensionContext) {
       }
    });
 
-   context.subscriptions.push(cmd);
+   extContext.context.subscriptions.push(cmd);
 }

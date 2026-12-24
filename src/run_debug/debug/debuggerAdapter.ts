@@ -14,6 +14,7 @@ export function registerDebugConfigurationProvider(extContext: ExtensionValueCon
       async resolveDebugConfigurationWithSubstitutedVariables(folder, config, token) {
          if(!isRunDebugConfig(config)) {
             vscode.window.showErrorMessage('Invalid launch configuration');
+            extContext.console.log('error', 'Invalid launch configuration');
             return undefined;
          }
          debugTargetByName(extContext, config.target, config);

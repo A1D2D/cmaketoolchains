@@ -24,5 +24,6 @@ export async function debugWithLLDB(extContext: ExtensionValueContext, config: R
       }, 1000);
    } else {
       vscode.window.showErrorMessage('Failed to start debugger');
+      extContext.console.log('error', 'Failed to start debugger');
    }
 }

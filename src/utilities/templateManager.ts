@@ -5,6 +5,7 @@ import * as path from 'path';
 import * as fs from 'fs';
 import * as ps from 'fs/promises';
 import { Toolchain } from './extensionInterfaces';
+import { ExtensionValueContext } from './extensionContext';
 
 interface ProjTempVar {
    name: string;
@@ -102,7 +103,7 @@ export function getTemplateFromPath(templatePath: string): ProjectTemplate | und
    return template;
 }
 
-export async function createTemplateAtDirectory(context: vscode.ExtensionContext, directory: string, template: ProjectTemplate, projectName: string): Promise<boolean> {
+export async function createTemplateAtDirectory(extContext: ExtensionValueContext, directory: string, template: ProjectTemplate, projectName: string): Promise<boolean> {
    const projectPath = path.join(
       directory,
       projectName
@@ -149,9 +150,8 @@ export async function createTemplateAtDirectory(context: vscode.ExtensionContext
             break;
 
          case "toolchain":
-            const config = vscode.workspace.getConfiguration('cmaketoolchains');
-            const toolchainsList = config.get<Toolchain[]>('cmakeToolchains', []);
-            let toolchainNames: string[] = toolchainsList.map(toolchain => toolchain.name).filter(Boolean);
+            extContext.loadToolchains();
+            let toolchainNames: string[] = extContext.toolchains.map(toolchain => toolchain.name).filter(Boolean);
             value = await vscode.window.showQuickPick(
                toolchainNames,
                { placeHolder: `Select Toolchain` }

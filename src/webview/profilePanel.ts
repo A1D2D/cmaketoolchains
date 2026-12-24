@@ -30,6 +30,7 @@ export async function openProfilePanel(extContext: ExtensionValueContext) {
          return true;
       } catch (e) {
          vscode.window.showErrorMessage(`Could not save profiles: ${e}`);
+         extContext.console.log('error', `Could not save profiles: ${e}`);
          return false;
       }
    };
@@ -53,6 +54,7 @@ export async function openProfilePanel(extContext: ExtensionValueContext) {
                break;
             case 'error':
                vscode.window.showErrorMessage(`Profile panel: ${msg.message}`);
+               extContext.console.log('error', `Profile panel: ${msg.message}`);
                break;
             case 'draft':
                unsaved = msg.profiles;
@@ -78,6 +80,7 @@ export async function openProfilePanel(extContext: ExtensionValueContext) {
          }
       } catch (e) {
          vscode.window.showErrorMessage(`Profile panel: ${e}`);
+         extContext.console.log('error', `Profile panel: ${e}`);
       }
    });
 

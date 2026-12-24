@@ -45,12 +45,14 @@ export async function runCMakeBuild(extContext: ExtensionValueContext, profile: 
          await runCMakeSync(extContext, profile, toolchain);
       } catch (error) {
          vscode.window.showErrorMessage(`${error}`);
+         extContext.console.log('error', `${error}`);
       }
    }
 
    const profileInfo = extContext.profileInfoMap.get(profile.name);
    if(!profileInfo?.buildPath) {
       vscode.window.showErrorMessage('No buildPath or projectPath');
+      extContext.console.log('error', 'No buildPath or projectPath');
       return;
    }
 
@@ -127,5 +129,6 @@ export async function buildTargetByName(extContext: ExtensionValueContext, targe
       await runCMakeBuild(extContext, profile, toolchain, configName, targetName);
    } catch (error) {
       vscode.window.showErrorMessage(`${error}`);
+      extContext.console.log('error', `${error}`);
    }
 }

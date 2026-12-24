@@ -28,6 +28,7 @@ export async function openConfigureTargetsPanel(extContext: ExtensionValueContex
          return true;
       } catch (e) {
          vscode.window.showErrorMessage(`Could not save target configurations: ${e}`);
+         extContext.console.log('error', `Could not save target configurations: ${e}`);
          return false;
       }
    };
@@ -41,6 +42,7 @@ export async function openConfigureTargetsPanel(extContext: ExtensionValueContex
                break;
             case 'error':
                vscode.window.showErrorMessage(`Configure Targets panel: ${msg.message}`);
+               extContext.console.log('error', `Configure Targets panel: ${msg.message}`);
                break;
             case 'draft':
                unsaved = msg.configs;
@@ -66,6 +68,7 @@ export async function openConfigureTargetsPanel(extContext: ExtensionValueContex
          }
       } catch (e) {
          vscode.window.showErrorMessage(`Configure Targets panel: ${e}`);
+         extContext.console.log('error', `Configure Targets panel: ${e}`);
       }
    });
 

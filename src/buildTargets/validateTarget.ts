@@ -7,6 +7,7 @@ export async function resolveAndValidateTarget(extContext: ExtensionValueContext
    const configName = extContext.selected.config;
    if(!profileName) {
       vscode.window.showErrorMessage("There is no selected profile.");
+      extContext.console.log('error', "There is no selected profile.");
       return null;
    }
 
@@ -14,6 +15,7 @@ export async function resolveAndValidateTarget(extContext: ExtensionValueContext
    const profile = extContext.profiles.find(p => p.name === profileName);
    if(!profile) {
       vscode.window.showErrorMessage("Selected profile not found.");
+      extContext.console.log('error', "Selected profile not found.");
       return null;
    }
 
@@ -22,12 +24,14 @@ export async function resolveAndValidateTarget(extContext: ExtensionValueContext
    const toolchain = extContext.toolchains.find(tc => tc.name === toolchainName);
    if (!toolchain) {
       vscode.window.showErrorMessage("Toolchain not found set by the current selected cmake profile.");
+      extContext.console.log('error', "Toolchain not found set by the current selected cmake profile.");
       return null;
    }
 
    let profileInfo: ProifleInfo | null = extContext.profileInfoMap.get(profileName) || null;
    
    while(!profileInfo) {
+      extContext.console.log('error', "Current profile is not loaded.");
       const action = await vscode.window.showWarningMessage(
          "Current profile is not loaded. press Sync.",
          'Sync Selected profile'
@@ -45,6 +49,7 @@ export async function resolveAndValidateTarget(extContext: ExtensionValueContext
 
    if(!targets) {
       vscode.window.showErrorMessage(`There are no avaliable targets in profile ${profileName}`);
+      extContext.console.log('error', `There are no avaliable targets in profile ${profileName}`);
       return null;
    }
 
@@ -52,6 +57,7 @@ export async function resolveAndValidateTarget(extContext: ExtensionValueContext
 
    if(!target) {
       vscode.window.showErrorMessage(`There is no target in profile ${profileName} with name ${targetName}`);
+      extContext.console.log('error', `There is no target in profile ${profileName} with name ${targetName}`);
       return null;
    }
 

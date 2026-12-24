@@ -7,9 +7,10 @@ import { TaskMannager as TaskManager } from '../run_debug/run/runTask';
 import { BreakpointManager } from '../run_debug/debug/breakpointManager';
 import { queryLaunchConfigurations } from './general';
 import { LaunchConfigurationManager } from './launchConfigManager';
+import { ConsoleOutput } from './outputConsole';
 
 export class ExtensionValueContext {
-   private _projectFolder: vscode.WorkspaceFolder;
+   private _projectFolder: vscode.WorkspaceFolder | null;
    private _isCMakeProject = false;
    private _isTargetRunable = true;
    private _toolchains: Toolchain[] = [];
@@ -24,15 +25,20 @@ export class ExtensionValueContext {
    private _terminalMrg: PsudoTerminalManager;
    private _taskMrg: TaskManager;
    private _breakpointMrg: BreakpointManager;
-   private _launchConfigMrg: LaunchConfigurationManager;
+   private _launchConfigMrg: LaunchConfigurationManager | null = null;
+   private _console: ConsoleOutput;
 
-   constructor(context: vscode.ExtensionContext, projectFolder: vscode.WorkspaceFolder) {
+   constructor(context: vscode.ExtensionContext, projectFolder: vscode.WorkspaceFolder | null) {
       this._context = context;
       this._projectFolder = projectFolder;
       this._terminalMrg = new PsudoTerminalManager(context);
       this._taskMrg = new TaskManager(context);
       this._breakpointMrg = new BreakpointManager(context);
-      this._launchConfigMrg = new LaunchConfigurationManager(projectFolder, context);
+      this._console = new ConsoleOutput('CMakeToolchains');
+      this._console.log('info', "CMakeToolchains Output");
+      if(projectFolder) {
+         this._launchConfigMrg = new LaunchConfigurationManager(projectFolder, context);
+      }
       this.profileInfoMap = new Map<string, ProifleInfo>();
       this.toolchainsEnv = new Map<string, NodeJS.ProcessEnv>();
       this._selected = {
@@ -44,11 +50,15 @@ export class ExtensionValueContext {
    }
 
    public get projectFolder(): vscode.WorkspaceFolder {
-      return this._projectFolder;
+      return this._projectFolder!;
+   }
+
+   public get isProjecteValid(): boolean {
+      return this._projectFolder !== null;
    }
 
    public get isCMakeProject() {
-      return this._isCMakeProject;
+      return this.isProjecteValid && this._isCMakeProject;
    }
 
    public getTargets() : BuildTarget[] | null {
@@ -151,7 +161,7 @@ export class ExtensionValueContext {
    }
 
    async updateCMakeContext() {
-      const isCMake = await isCMakeWorkspace(this._projectFolder);
+      const isCMake = await isCMakeWorkspace(this._projectFolder!);
       this._isCMakeProject = isCMake;
       await vscode.commands.executeCommand('setContext', 'isCmakeProject', isCMake);
       await vscode.commands.executeCommand('setContext', 'isTargetRunable', isCMake && this._isTargetRunable);
@@ -191,11 +201,11 @@ export class ExtensionValueContext {
       this._profiles = value;
    }
    public loadProfiles() {
-      const config = vscode.workspace.getConfiguration('cmaketoolchains', this._projectFolder.uri);
+      const config = vscode.workspace.getConfiguration('cmaketoolchains', this._projectFolder!.uri);
 		this._profiles = config.get<Profile[]>('cmakeProfiles', []);
    }
    public async saveProfiles() {
-      const config = vscode.workspace.getConfiguration('cmaketoolchains', this._projectFolder.uri);
+      const config = vscode.workspace.getConfiguration('cmaketoolchains', this._projectFolder!.uri);
       await config.update('cmakeProfiles', this._profiles, vscode.ConfigurationTarget.Workspace);
    }
 
@@ -207,7 +217,7 @@ export class ExtensionValueContext {
    }
 
    public loadSelected() {
-      const config = vscode.workspace.getConfiguration('cmaketoolchains',this._projectFolder.uri);
+      const config = vscode.workspace.getConfiguration('cmaketoolchains',this._projectFolder!.uri);
       const selected = config.get<Partial<SelectedItems>>('cmakeSelected', {});
 
       this._selected = {
@@ -221,7 +231,7 @@ export class ExtensionValueContext {
    public async saveSelected() {
       const selected = Object.fromEntries(Object.entries(this._selected).filter(([_, value]) => value !== null));
 
-      const config = vscode.workspace.getConfiguration('cmaketoolchains',this._projectFolder.uri);
+      const config = vscode.workspace.getConfiguration('cmaketoolchains',this._projectFolder!.uri);
       await config.update('cmakeSelected', selected, vscode.ConfigurationTarget.Workspace);
    }
 
@@ -268,10 +278,17 @@ export class ExtensionValueContext {
    }
 
    public get launchConfigMrg(): LaunchConfigurationManager {
-      return this._launchConfigMrg;
+      return this._launchConfigMrg!;
    }
    public set launchConfigMrg(value: LaunchConfigurationManager) {
       this._launchConfigMrg = value;
+   }
+
+   public get console(): ConsoleOutput {
+      return this._console;
+   }
+   public set console(value: ConsoleOutput) {
+      this._console = value;
    }
 
    public get availableExtensions(): ExtensionAvailability {

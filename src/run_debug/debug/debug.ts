@@ -22,11 +22,13 @@ export async function debugTargetByName(extContext: ExtensionValueContext, targe
 
    if(!target.artifacts || target.artifacts.length === 0) {
       vscode.window.showErrorMessage(`There are no avaliable target/artifact in profile ${profileName} with name ${targetName}`);
+      extContext.console.log('error', `There are no avaliable target/artifact in profile ${profileName} with name ${targetName}`);
       return;
    }
 
    if (target.type?.toLowerCase() !== 'executable') {
       vscode.window.showErrorMessage(`The target has no executable artifact`);
+      extContext.console.log('error', `The target has no executable artifact`);
       return;
    }
 
@@ -35,6 +37,7 @@ export async function debugTargetByName(extContext: ExtensionValueContext, targe
    } catch (error) {
       if(!vscode.workspace.getConfiguration().get('cmaketoolchains.allowRunOnFailedBuilds')) {
          vscode.window.showErrorMessage(`${error}`);
+         extContext.console.log('error', `${error}`);
          return;
       }
    }
@@ -54,11 +57,13 @@ export async function debugTargetByName(extContext: ExtensionValueContext, targe
 async function debugExecuteable(extContext: ExtensionValueContext, config: RunDebugConfig, profile: Profile, toolchain: Toolchain) {
    if(!config.executable) {
       vscode.window.showErrorMessage('No avaliable Executeable to run');
+      extContext.console.log('error', 'No avaliable Executeable to run');
       return;
    }
    if(!extContext.elevated && config.runExternal === true) {
       config.runExternal = false;
       vscode.window.showErrorMessage('To run in external console start vscode with elevated privilages.');
+      extContext.console.log('error', 'To run in external console start vscode with elevated privilages.');
    }
 
    config.cwd ??= path.dirname(config.executable);
@@ -76,7 +81,7 @@ async function debugExecuteable(extContext: ExtensionValueContext, config: RunDe
    
    let scriptEnv: NodeJS.ProcessEnv | null = extContext.toolchainsEnv.get(toolchain.name) || null;
    if (environmentScript?.trim() && !scriptEnv) {
-      vscode.window.showInformationMessage(`[Environment] Configuring script ${environmentScript}`);
+      extContext.console.log('info', `[Environment] Configuring script ${environmentScript}`);
       scriptEnv = await getEnvironment(environmentScript);
       extContext.toolchainsEnv.set(toolchain.name, scriptEnv);
    }
@@ -98,5 +103,6 @@ async function debugExecuteable(extContext: ExtensionValueContext, config: RunDe
       await debugWithC_CPP(extContext, config, isMSVC(extContext, toolchain, preferedDebbugger), envList, breakpoints);
    } else {
       vscode.window.showErrorMessage("No avaliable debbuger plugin."); //TODO: Add option for download
+      extContext.console.log('error', "No avaliable debbuger plugin.");
    }
 }

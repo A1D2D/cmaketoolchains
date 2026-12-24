@@ -11,17 +11,22 @@ let extContext: ExtensionValueContext | null = null;
 export async function activate(context: vscode.ExtensionContext) {
 	const projectFolder = await getWorkspaceFolder(context);
 	registerChangeWorkspaceFolderCommand(context);
-
-		registerCreateProjectCommand(context);
 	
-	if(!projectFolder) { return; }
-
 	if (!extContext) {
-		extContext = new ExtensionValueContext(context, projectFolder);
+		extContext = new ExtensionValueContext(context, projectFolder ?? null);
+		if(!projectFolder) {
+			extContext.console.log('error', "No workspace folder open!");
+		}
 	}
 	if(!extContext) {
 		return;
 	}
+
+	registerCreateProjectCommand(extContext);
+	registerConfigureSettingsCommand(extContext);
+	registerConfigureToolchainsCommand(extContext);
+
+	if(!extContext.isProjecteValid) { return; }
 
 	extContext.updateCMakeContext().then(() => {
 		if(extContext && extContext.isCMakeProject && vscode.workspace.getConfiguration().get('cmaketoolchains.syncOnStartUp')) {
@@ -37,6 +42,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
 	const message = `CMakeToolchains started on ${extContext.platform} platform ${ extContext.elevated ? "with" : "with out"} elevated privilages!`;
 	console.log(message);
+	extContext.console.log('info', message);
 
 	//Sync:
 	registerSelectProfileCommand(extContext);
@@ -48,11 +54,9 @@ export async function activate(context: vscode.ExtensionContext) {
 	registerRunTargetCommand(extContext);
 	registerDebugTargetCommand(extContext);
 	//other:
-	registerConfigureSettingsCommand(context);
-	registerConfigureToolchainsCommand(extContext);
 	registerConfigureProfilesCommand(extContext);
 	registerConfigureTargetsCommand(extContext);
-	registerCompileCommandsCommand(context);
+	registerCompileCommandsCommand(extContext);
 
 	context.subscriptions.push(
 		vscode.workspace.onDidCreateFiles(() => {extContext?.updateCMakeContext();}),

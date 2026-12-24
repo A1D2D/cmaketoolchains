@@ -1,8 +1,11 @@
 import * as vscode from 'vscode';
+import { ExtensionValueContext } from '../../utilities/extensionContext';
 
-export function registerConfigureSettingsCommand(context: vscode.ExtensionContext) {
+export function registerConfigureSettingsCommand(extContext: ExtensionValueContext) {
    const cmd = vscode.commands.registerCommand('cmaketoolchains.configureSettings', async () => {
-      const options = ['configure cmake: toolchains', 'configure cmake: profiles', 'configure cmake: targets', 'create new project'];
+      const options = extContext.isProjecteValid ? 
+			['configure cmake: toolchains', 'configure cmake: profiles', 'configure cmake: targets', 'create new project'] : 
+			['configure cmake: toolchains', 'create new project'];
       const selected = await vscode.window.showQuickPick(options, {
 			placeHolder: 'Configure Cmake'
 		});
@@ -23,5 +26,5 @@ export function registerConfigureSettingsCommand(context: vscode.ExtensionContex
 				break;
 		}
    });
-   context.subscriptions.push(cmd);
+   extContext.context.subscriptions.push(cmd);
 }

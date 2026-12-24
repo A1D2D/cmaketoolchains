@@ -134,8 +134,7 @@
         },
         {
           "command": "cmaketoolchains.configureSettings",
-          "group": "navigation@6",
-          "when": "isCmakeProject"
+          "group": "navigation@6"
         },
         {
           "command": "cmaketoolchains.syncCMake",

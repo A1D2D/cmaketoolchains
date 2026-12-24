@@ -85,7 +85,7 @@ export class TaskMannager {
 
       let scriptEnv: NodeJS.ProcessEnv | null = extContext.toolchainsEnv.get(toolchain.name) || null;
       if (environmentScript?.trim() && !scriptEnv) {
-         vscode.window.showInformationMessage(`[Environment] Configuring script ${environmentScript}`);
+         extContext.console.log('info', `[Environment] Configuring script ${environmentScript}`);
          scriptEnv = await getEnvironment(environmentScript);
          extContext.toolchainsEnv.set(toolchain.name, scriptEnv);
       }

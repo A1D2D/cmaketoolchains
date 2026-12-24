@@ -19,6 +19,7 @@ export function registerDebugTargetCommand(extContext: ExtensionValueContext) {
       }
       if(!targetName) {
          vscode.window.showErrorMessage("There is no selected target.");
+         extContext.console.log('error', "There is no selected target.");
          return;
       }
 

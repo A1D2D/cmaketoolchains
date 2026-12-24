@@ -19,11 +19,13 @@ export async function runTargetByName(extContext: ExtensionValueContext, targetN
 
    if(!target.artifacts || target.artifacts.length === 0) {
       vscode.window.showErrorMessage(`There are no avaliable target/artifact in profile ${profileName} with name ${targetName}`);
+      extContext.console.log('error', `There are no avaliable target/artifact in profile ${profileName} with name ${targetName}`);
       return;
    }
 
    if (target.type?.toLowerCase() !== 'executable') {
       vscode.window.showErrorMessage(`The target has no executable artifact`);
+      extContext.console.log('error', `The target has no executable artifact`);
       return;
    }
 
@@ -32,6 +34,7 @@ export async function runTargetByName(extContext: ExtensionValueContext, targetN
    } catch (error) {
       if(!vscode.workspace.getConfiguration().get('cmaketoolchains.allowRunOnFailedBuilds')) {
          vscode.window.showErrorMessage(`${error}`);
+         extContext.console.log('error', `${error}`);
          return;
       }
    }
@@ -51,11 +54,13 @@ export async function runTargetByName(extContext: ExtensionValueContext, targetN
 async function runExecuteable(extContext: ExtensionValueContext, config: RunDebugConfig, profile: Profile, toolchain: Toolchain) {
    if(!config.executable) {
       vscode.window.showErrorMessage('No avaliable Executeable to run');
+      extContext.console.log('error', 'No avaliable Executeable to run');
       return;
    }
    if(!extContext.elevated && config.runExternal === true) {
       config.runExternal = false;
       vscode.window.showErrorMessage('To run in external console start vscode with elevated privilages.');
+      extContext.console.log('error', 'To run in external console start vscode with elevated privilages.');
    }
 
    config.cwd ??= path.dirname(config.executable);
@@ -71,11 +76,13 @@ async function runInExternalConsole(extContext: ExtensionValueContext, config: R
    if (extContext.platform !== PLATFORM_TYPE.windows) {
       await runInVsCode(extContext, config, profile, toolchain);
       vscode.window.showWarningMessage("External CMD launch only works on Windows. Try using the debugger");
+      extContext.console.log('warn', "External CMD launch only works on Windows. Try using the debugger");
       return;
    }
 
    if(!config.executable) {
       console.log("Error executeable not avaliable for launch");
+      extContext.console.log('error', "Error executeable not avaliable for launch");
       return;
    }
 
@@ -87,7 +94,7 @@ async function runInExternalConsole(extContext: ExtensionValueContext, config: R
    
    let scriptEnv: NodeJS.ProcessEnv | null = extContext.toolchainsEnv.get(toolchain.name) || null;
    if (environmentScript?.trim() && !scriptEnv) {
-      vscode.window.showInformationMessage(`[Environment] Configuring script ${environmentScript}`);
+      extContext.console.log('info', `[Environment] Configuring script ${environmentScript}`);
       scriptEnv = await getEnvironment(environmentScript);
       extContext.toolchainsEnv.set(toolchain.name, scriptEnv);
    }

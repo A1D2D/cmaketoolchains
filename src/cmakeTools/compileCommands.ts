@@ -74,7 +74,7 @@ export class CompileCommandsManager {
       await config.update(target.configKey, compileCommandsPath, vscode.ConfigurationTarget.Workspace);
    }
 
-   public async updateCompileCommands(buildDir: string): Promise<void> {
+   public async updateCompileCommands(extContext: ExtensionValueContext, buildDir: string): Promise<void> {
       const targets = this.getConfiguredTargets();
       const results: { target: string; success: boolean; error?: string }[] = [];
 
@@ -105,13 +105,12 @@ export class CompileCommandsManager {
       const failed = results.filter(r => !r.success).length;
 
       if (successful > 0) {
-         vscode.window.showInformationMessage(
-            `Compile commands updated for ${successful} extension(s)${failed > 0 ? `, ${failed} failed` : ''}`
-         );
+         extContext.console.log('info', `Compile commands updated for ${successful} extension(s)${failed > 0 ? `, ${failed} failed` : ''}`);
       }
 
       if (failed > 0 && successful === 0) {
          vscode.window.showErrorMessage('Failed to update compile commands for all configured extensions');
+         extContext.console.log('error', 'Failed to update compile commands for all configured extensions');
       }
    }
 
@@ -130,6 +129,6 @@ export async function updateCompileCommands(extContext: ExtensionValueContext, p
 	const manager = new CompileCommandsManager(extContext.context);
    const profileInfo = extContext.profileInfoMap.get(proifleName);
    if(profileInfo?.buildPath) {
-      await manager.updateCompileCommands(profileInfo?.buildPath);
+      await manager.updateCompileCommands(extContext ,profileInfo?.buildPath);
    }
 }
