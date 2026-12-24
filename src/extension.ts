@@ -11,6 +11,8 @@ let extContext: ExtensionValueContext | null = null;
 export async function activate(context: vscode.ExtensionContext) {
 	const projectFolder = await getWorkspaceFolder(context);
 	registerChangeWorkspaceFolderCommand(context);
+
+		registerCreateProjectCommand(context);
 	
 	if(!projectFolder) { return; }
 
@@ -20,8 +22,6 @@ export async function activate(context: vscode.ExtensionContext) {
 	if(!extContext) {
 		return;
 	}
-
-	registerCreateProjectCommand(extContext);
 
 	extContext.updateCMakeContext().then(() => {
 		if(extContext && extContext.isCMakeProject && vscode.workspace.getConfiguration().get('cmaketoolchains.syncOnStartUp')) {

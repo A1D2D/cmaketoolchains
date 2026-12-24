@@ -4,7 +4,7 @@ import * as jsonc from 'jsonc-parser';
 import * as path from 'path';
 import * as fs from 'fs';
 import * as ps from 'fs/promises';
-import { ExtensionValueContext } from './extensionContext';
+import { Toolchain } from './extensionInterfaces';
 
 interface ProjTempVar {
    name: string;
@@ -102,7 +102,7 @@ export function getTemplateFromPath(templatePath: string): ProjectTemplate | und
    return template;
 }
 
-export async function createTemplateAtDirectory(extContext: ExtensionValueContext, directory: string, template: ProjectTemplate, projectName: string): Promise<boolean> {
+export async function createTemplateAtDirectory(context: vscode.ExtensionContext, directory: string, template: ProjectTemplate, projectName: string): Promise<boolean> {
    const projectPath = path.join(
       directory,
       projectName
@@ -139,10 +139,7 @@ export async function createTemplateAtDirectory(extContext: ExtensionValueContex
             break;
 
          case "profile":
-            extContext.loadProfiles();
-            let profileNames: string[] = extContext.profiles.map(profile => profile.name).filter(Boolean);
-            value = await vscode.window.showQuickPick(
-               profileNames,
+            value = await vscode.window.showInputBox(
                { placeHolder: `Select Profile` }
             );
             if(!value) {
@@ -152,8 +149,9 @@ export async function createTemplateAtDirectory(extContext: ExtensionValueContex
             break;
 
          case "toolchain":
-            extContext.loadToolchains();
-            let toolchainNames: string[] = extContext.toolchains.map(toolchain => toolchain.name).filter(Boolean);
+            const config = vscode.workspace.getConfiguration('cmaketoolchains');
+            const toolchainsList = config.get<Toolchain[]>('cmakeToolchains', []);
+            let toolchainNames: string[] = toolchainsList.map(toolchain => toolchain.name).filter(Boolean);
             value = await vscode.window.showQuickPick(
                toolchainNames,
                { placeHolder: `Select Toolchain` }
@@ -165,9 +163,7 @@ export async function createTemplateAtDirectory(extContext: ExtensionValueContex
             break;
 
          case "target":
-            const targetNames = extContext.getTargets()?.map(target => target.name) || [];
-            value = await vscode.window.showQuickPick(
-               targetNames,
+            value = await vscode.window.showInputBox(
                { placeHolder: `Select Target` }
             );
             if(!value) {
