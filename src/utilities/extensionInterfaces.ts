@@ -14,8 +14,8 @@ export interface Profile {
 
 export interface Toolchain {
    name: string; // Name of the toolchain
-   environmentScript?: string; //A executable that configures the environment for both run and configuration with args
    platform?: string; //Platform type: all, windows ect
+   environmentScript?: string; //A executable that configures the environment for both run and configuration with args
    toolsetFolder: string; // Path to the toolset folder
    cmake: string; // Path to the CMake executable
    buildTool: string; // Path to the build tool executable
@@ -77,6 +77,7 @@ export interface DebugOptions {
 }
 
 export interface RunDebugConfig extends vscode.DebugConfiguration {
+   platform?: string;
    target: string;
    executable?: string;
    programArgs?: string[];

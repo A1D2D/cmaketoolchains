@@ -3,7 +3,7 @@
   "displayName": "CMakeToolchains",
   "description": "Vscode extension for configuring cmake, building and code execution.",
   "publisher": "A1D2D",
-  "version": "0.0.6",
+  "version": "0.0.61",
   "engines": {
     "vscode": "^1.87.0"
   },
@@ -400,6 +400,11 @@
         "configurationAttributes": {
           "launch": {
             "properties": {
+              "platform": {
+                "type": "string",
+                "description": "Type of the platform the profile can run on.",
+                "default": "all"
+              },
               "target": {
                 "type": "string",
                 "description": "target.",
@@ -441,7 +446,7 @@
               "debugger": {
                 "type": "string",
                 "enum": [
-                  "llbd",
+                  "lldb",
                   "cppvsdbg",
                   "cppdbg",
                   "cpp"

@@ -49,8 +49,8 @@ function setValue(config, key, input) {
       value = rows.length
          ? Object.fromEntries(rows.map((r) => [r.slice(0, r.indexOf('=')).trim(), r.slice(r.indexOf('=') + 1)]))
          : undefined;
-   } else if (key === 'debugger' && value && (!config.type || config.type === config.debugger)) {
-      config.type = value;
+   } else if (key === 'debugger' && value) {
+      config.debugger = value;
    }
    write(config, key, value);
    changed();
@@ -193,6 +193,7 @@ for (const input of fields) {
       }
    };
 }
+
 for (const b of document.querySelectorAll('[data-browse]')) {
    b.onclick = () => ask(draft[selected], b.dataset.browse);
 }
@@ -222,7 +223,7 @@ list.onchange = () => {
 $('up').onclick = () => move(-1);
 $('down').onclick = () => move(1);
 $('add').onclick = () =>
-   insert({ name: 'New configuration', type: 'cppdbg', request: 'launch', target: '', debugger: 'cppdbg' });
+   insert({ name: 'New configuration', type: 'cmake-toolchains', request: 'launch', target: '', debugger: 'cppdbg' });
 $('duplicate').onclick = () => {
    const copy = structuredClone(draft[selected]);
    copy.name += ' copy';
@@ -249,6 +250,7 @@ window.addEventListener('message', ({ data }) => {
       draft = data.configs;
       selected = 0;
       dirty = false;
+      $('target-options').replaceChildren(...[...new Set(data.targets ?? [])].map((t) => new Option(t, t)));
       invalid.clear();
       requests.clear();
       render();

@@ -61,8 +61,10 @@ export function registerSelectTargetCommand(extContext: ExtensionValueContext) {
       }
       await extContext.saveSelected();
 
-
-      const launchConfigurations = queryLaunchConfigurations(extContext).filter(config => config.type === 'cmake-toolchains');
+      const launchConfigurations = queryLaunchConfigurations(extContext).filter(config => {
+         const p = config.platform?.toLowerCase();
+         return config.type === 'cmake-toolchains' && !p || p === 'all' || p === extContext.platform.toLowerCase();
+      });
 
       if(launchConfigurations && launchConfigurations.length > 0) {
          options.push({

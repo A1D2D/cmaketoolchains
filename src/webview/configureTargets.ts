@@ -36,10 +36,16 @@ export async function openConfigureTargetsPanel(extContext: ExtensionValueContex
    current.webview.onDidReceiveMessage(async (msg) => {
       try {
          switch (msg.type) {
-            case 'load':
+            case 'load': {
                unsaved = undefined;
-               current.webview.postMessage({ type: 'load', configs: await extContext.launchConfigMrg.load() });
+               const targetNames = (extContext.getTargets() ?? []).map(target => target.name).filter(Boolean);
+               current.webview.postMessage({ 
+                  type: 'load', 
+                  configs: await extContext.launchConfigMrg.load(),
+                  targets: targetNames,
+               });
                break;
+            }
             case 'error':
                vscode.window.showErrorMessage(`Configure Targets panel: ${msg.message}`);
                extContext.console.log('error', `Configure Targets panel: ${msg.message}`);
