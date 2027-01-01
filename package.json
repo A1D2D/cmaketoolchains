@@ -3,7 +3,7 @@
   "displayName": "CMakeToolchains",
   "description": "Vscode extension for configuring cmake, building and code execution.",
   "publisher": "A1D2D",
-  "version": "0.0.61",
+  "version": "0.0.63",
   "engines": {
     "vscode": "^1.87.0"
   },

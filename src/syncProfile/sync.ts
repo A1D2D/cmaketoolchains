@@ -92,14 +92,17 @@ export async function runCMakeSync(extContext: ExtensionValueContext, profile: P
    syncTerminal.show(true);
    using guard = new TerminalLockGuard(syncTerminal);
    
-   const environmentScript = toolchain.environmentScript;
-
-   let scriptEnv: NodeJS.ProcessEnv | null = extContext.toolchainsEnv.get(toolchain.name) || null;
-   if (environmentScript?.trim() && !scriptEnv) {
+   const environmentScript = toolchain.environmentScript?.trim();
+   let scriptStruct: { env: NodeJS.ProcessEnv; script: string } | null = extContext.toolchainsEnv.get(toolchain.name) ?? null;
+   if (!environmentScript) {
+      scriptStruct = null;
+      extContext.toolchainsEnv.delete(toolchain.name);
+   } else if (scriptStruct?.script !== environmentScript) {
       syncTerminal.writeInfo(`[Environment] Configuring script ${environmentScript}`);
-      scriptEnv = await getEnvironment(environmentScript);
-      extContext.toolchainsEnv.set(toolchain.name, scriptEnv);
+      scriptStruct = { env: await getEnvironment(environmentScript), script: environmentScript };
+      extContext.toolchainsEnv.set(toolchain.name, scriptStruct);
    }
+   const scriptEnv = scriptStruct?.env ?? null;
 
    syncTerminal.writeInfo(`[CMake] Configuring in ${projectPath}...`);
 
@@ -119,18 +122,21 @@ export async function runCMakeSync(extContext: ExtensionValueContext, profile: P
    ];
    const cmakeCmd = cmakeCommandList.filter(Boolean).join(' ');
 
+   const env = {
+      ...process.env,
+      ...scriptEnv,
+      ...(profile.environment || {}),
+      PATH: [
+         toolchain.toolsetFolder,
+         getEnvValue(profile.environment || {}, 'PATH'),
+         getEnvValue(scriptEnv, 'PATH'),
+         getEnvValue(process.env, 'PATH')
+      ].filter(Boolean).join(extContext.platform === PLATFORM_TYPE.windows ? ';' : ':')
+   };
+
    const options: ExecOptions = {
       cwd: projectPath,
-      env: {
-         ...process.env,
-         ...scriptEnv,
-         ...(profile.environment || {}),
-         PATH: [
-            toolchain.toolsetFolder,
-            getEnvValue(scriptEnv, 'PATH'),
-            getEnvValue(process.env, 'PATH')
-         ].filter(Boolean).join(extContext.platform === PLATFORM_TYPE.windows ? ';' : ':')
-      }
+      env: env
    };
 
    syncTerminal.writeInfo(`creating V1 Query files in build directory: ${buildPath}`);

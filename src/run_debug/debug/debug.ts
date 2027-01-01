@@ -77,14 +77,17 @@ async function debugExecuteable(extContext: ExtensionValueContext, config: RunDe
       preferedDebbugger = DEBUGGER_TYPE.cpp_auto;
    }
 
-   const environmentScript = toolchain.environmentScript;
-   
-   let scriptEnv: NodeJS.ProcessEnv | null = extContext.toolchainsEnv.get(toolchain.name) || null;
-   if (environmentScript?.trim() && !scriptEnv) {
+   const environmentScript = toolchain.environmentScript?.trim();
+   let scriptStruct: { env: NodeJS.ProcessEnv; script: string } | null = extContext.toolchainsEnv.get(toolchain.name) ?? null;
+   if (!environmentScript) {
+      scriptStruct = null;
+      extContext.toolchainsEnv.delete(toolchain.name);
+   } else if (scriptStruct?.script !== environmentScript) {
       extContext.console.log('info', `[Environment] Configuring script ${environmentScript}`);
-      scriptEnv = await getEnvironment(environmentScript);
-      extContext.toolchainsEnv.set(toolchain.name, scriptEnv);
+      scriptStruct = { env: await getEnvironment(environmentScript), script: environmentScript };
+      extContext.toolchainsEnv.set(toolchain.name, scriptStruct);
    }
+   const scriptEnv = scriptStruct?.env ?? null;
 
    const envObj = getEnv(scriptEnv, profile, config, toolchain, extContext);
    const envList = getEnvArray(scriptEnv, profile, config,  toolchain, extContext);

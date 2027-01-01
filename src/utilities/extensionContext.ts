@@ -17,7 +17,7 @@ export class ExtensionValueContext {
    private _profiles: Profile[] = [];
    private _selected: SelectedItems;
    public profileInfoMap: Map<string, ProifleInfo>;
-   public toolchainsEnv: Map<string, NodeJS.ProcessEnv>;
+   public toolchainsEnv: Map<string, {env: NodeJS.ProcessEnv, script: string}>;
    private _context: vscode.ExtensionContext;
    private _platform: string = '';
    private _elevated: boolean = false;
@@ -40,7 +40,7 @@ export class ExtensionValueContext {
          this._launchConfigMrg = new LaunchConfigurationManager(projectFolder, context);
       }
       this.profileInfoMap = new Map<string, ProifleInfo>();
-      this.toolchainsEnv = new Map<string, NodeJS.ProcessEnv>();
+      this.toolchainsEnv = new Map<string, {env: NodeJS.ProcessEnv, script: string}>();
       this._selected = {
          type: null,
          profile: null,
